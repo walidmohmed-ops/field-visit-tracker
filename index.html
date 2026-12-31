@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Field visits">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Field visit tracker</title>
+<style>
+:root{--ink:#16242b;--mut:#5b6b73;--line:#d5dde0;--bg:#f3f6f7;--card:#fff;--head:#1f4e5f;--acc:#0b6e8a;--warn:#a15c00;--bad:#a4262c;--ok:#1b6b3a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top))}
+header h1{font-size:17px;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:15px;min-height:40px}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:12px 2px;font-size:12.5px;color:var(--mut);min-height:52px}
+nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--head)}
+.row{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit;color:inherit}
+.row b{display:block;font-size:16px}
+.row small,.mut{color:var(--mut);font-size:13.5px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:600;background:#e6ebed;color:#33434a;margin:2px 4px 0 0}
+.s-Contacted{background:#dbeafe;color:#1e40af}.s-Meeting{background:#ede9fe;color:#5b21b6}.s-Met{background:#ccfbf1;color:#115e59}
+.s-Opportunity{background:#dcfce7;color:#166534}.s-Rejected{background:#fee2e2;color:#991b1b}.s-Dropped{background:#d1d5db;color:#374151;text-decoration:line-through}
+.s-warn{background:#ffedd5;color:#9a3412}
+label.f{display:block;margin:10px 0 0;font-size:13.5px;color:var(--mut)}
+input,select,textarea{font:inherit;color:inherit;width:100%;border:1px solid #b8c4c9;border-radius:9px;padding:10px;background:#fff;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+.pair{display:flex;gap:8px;align-items:center;margin:6px 0}.pair>span{flex:0 0 92px;font-weight:600}.pair>select{flex:1}
+.btn{display:inline-block;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;min-height:44px;margin:6px 6px 0 0}
+.btn.p{background:var(--acc);color:#fff}.btn.d{border-color:var(--bad);color:var(--bad)}.btn.w{width:100%;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid #b8c4c9;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;min-height:38px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px}.kpi span{font-size:12.5px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start;vertical-align:top}th{color:var(--mut);font-weight:600}
+td.n{text-align:end;white-space:nowrap}th.n{text-align:end}th{font-size:12.5px;line-height:1.2}
+.scroll{overflow-x:auto}
+.err{color:var(--bad);font-size:13.5px;margin-top:4px}.note{background:#eef4f6;border-radius:10px;padding:10px;margin:8px 0;white-space:pre-wrap}
+.warnbox{background:#fff4e5;border:1px solid #f0c98a;border-radius:10px;padding:10px;margin:0 0 10px;color:#6b3d00}
+.q{margin:14px 0}.q>.lab{font-weight:600;margin-bottom:6px;white-space:pre-wrap}.q .req{color:var(--bad)}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #b8c4c9;border-radius:10px;padding:10px;margin:6px 0;background:#fff;min-height:44px}
+.opt.on{border-color:var(--acc);background:#e6f3f7;font-weight:600}
+.opt i{flex:0 0 20px;height:20px;border:2px solid #7b8b92;border-radius:50%;margin-top:2px}.opt.m i{border-radius:5px}.opt.on i{background:var(--acc);border-color:var(--acc)}
+.rep{border-inline-start:4px solid var(--acc);padding-inline-start:10px;margin:14px 0}
+.rep>h3{margin:0;font-size:15px;color:var(--head)}
+[dir=rtl]{text-align:right}
+.kv{margin:6px 0}.kv b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.bar{display:flex;gap:8px;position:sticky;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}.bar .btn{flex:1;margin:0}
+</style>
+</head>
+<body>
+<header><button id="back" hidden>Back</button><h1 id="title">Field visit tracker</h1><button id="act" hidden></button></header>
+<main id="main"></main>
+<nav id="tabs" hidden></nav>
+<script>
+'use strict';
+/* Field visit tracker. One page, no server. Everything typed here stays in this browser on this device.
+   The page sends nothing anywhere: no analytics, no fonts, no remote calls. */
+const APP_VERSION = '1.0.0';
+const PURPOSE_ORDER = ['Opportunity', 'Meeting set', 'Met', 'Contacted', 'Rejected', 'Not contacted', 'Dropped'];
+const LIVE = ['Contacted', 'Meeting set', 'Met', 'Opportunity'];
+const TABS = [['today', 'Today'], ['contacts', 'Contacts'], ['surveys', 'Surveys'], ['prices', 'Prices'], ['overview', 'Overview'], ['more', 'More']];
+const DEMO = {kind: 'field-visit-pack', v: 1, title: 'Example data (not real)', built: '', rules: ['One purpose per meeting.'],
+  contacts: [
+    {id: 'AA-001', name: 'Example Hardware Store', place: 'Town A', area: 'Market street', prio: 'A', st: {'Trade in': 'Not contacted'}, code: 'C01', form: 'S1', how: 'Walk in and ask for the owner.', what: 'Sells tools.', why: 'Example row.'},
+    {id: 'AA-002', name: 'Example Training Centre', place: 'Town A', area: '', prio: 'B', st: {Job: 'Not contacted', Service: 'Not contacted'}, code: 'O01', form: 'S1', how: 'Ask for the director.', what: 'Runs short courses.', why: 'Example row.'},
+    {id: 'BB-001', name: 'Example Export Company', place: 'Town B', area: 'Port road', prio: 'A', st: {'Trade out': 'Not contacted'}, code: 'C01', form: 'S1', how: 'Ask for the export manager.', what: 'Exports crops.', why: 'Example row.'}],
+  lists: {status: ['Not contacted', 'Contacted', 'Meeting set', 'Met', 'Opportunity', 'Rejected', 'Dropped'], letter: [], places: ['Town A', 'Town B'], items: ['Hammer'],
+    currency: ['LOCAL', 'USD'], level: ['Retail', 'Wholesale'], purposes: ['Job', 'Trade in', 'Trade out', 'Service'], focus: ['C01'], machines: [['excavator', '', 'Excavator'], ['other', '', 'Other']],
+    codes: [['C01', 'Company', 'Trade', 'Walk in and ask for the owner.'], ['O01', 'Organisation', 'Training', 'Ask for the director.']]},
+  approach: [{purpose: 'Trade in', for: 'Record what they buy and sell.', carry: 'A notebook.', tool: 'S1', en: 'I am studying which goods are hard to find here. May I ask a few questions?', ar: '', limits: 'Information only.'}],
+  forms: [{code: 'S1', title: 'Example short survey', use: 'Any contact', minutes: '5', target: 3, id: 'example', version: '1', choices: {yesno: [['yes', 'نعم', 'yes'], ['no', 'لا', 'no']]},
+    rows: [{t: 'note', n: 'intro', ar: 'مثال قصير.', en: 'A short example.'}, {t: 'select_one', l: 'yesno', n: 'consent', ar: 'هل توافقون على المتابعة؟', en: 'Do you agree to continue?', req: 1},
+      {t: 'begin_group', n: 'g1', ar: '1 أسئلة', en: '1 Questions', rel: "${consent} = 'yes'"}, {t: 'text', n: 'need', ar: 'ما الذي ينقص السوق؟', en: 'What is missing in the market?'},
+      {t: 'integer', n: 'staff', ar: 'عدد العاملين', en: 'Number of workers', con: '. >= 0', cmAr: 'رقم لا يقل عن صفر', cmEn: 'A number that is not below zero'}, {t: 'end_group'}]}]};
+
+let P = null, D = fresh(), stack = [{v: 'today'}], saveTimer = 0, storageNote = '';
+const F = {q: '', place: '', code: '', purpose: '', status: '', focus: false, hideDropped: true};
+const main = document.getElementById('main'), tabsEl = document.getElementById('tabs'), titleEl = document.getElementById('title'),
+  backEl = document.getElementById('back'), actEl = document.getElementById('act');
+
+function fresh() { return {v: 1, c: {}, added: [], surveys: [], rates: [], machines: [], lastBackup: '', changed: ''}; }
+
+/* ---------- small helpers ---------- */
+function $(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v; else if (k === 'checked' || k === 'disabled' || k === 'hidden') e[k] = !!v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false || c === '') continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function sel(options, value, onchange, attrs) {
+  const s = $('select', attrs || {});
+  for (const o of options) { const [v, t] = Array.isArray(o) ? o : [o, o]; s.append($('option', {value: v, text: t})); }
+  s.value = value == null ? '' : value; if (s.value !== (value == null ? '' : String(value))) s.selectedIndex = -1;
+  s.addEventListener('change', () => onchange(s.value)); return s;
+}
+function field(label, input) { return $('label', {class: 'f'}, label, input); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today() { return iso(new Date()); }
+function nice(s) { if (!s) return ''; const d = new Date(s + 'T12:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'}); }
+function norm(s) {
+  return String(s == null ? '' : s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+}
+function badge(text, cls) { return $('span', {class: 'badge ' + (cls || ''), text}); }
+function stBadge(s) { return badge(s, 's-' + String(s).split(' ')[0]); }
+function num(v) { if (v === '' || v == null || Array.isArray(v)) return null; const n = Number(v); return isNaN(n) ? null : n; }
+function fmt(n) { if (n == null || isNaN(n)) return ''; const a = Math.abs(n); return n.toLocaleString('en-GB', {maximumFractionDigits: a >= 100 ? 0 : 2}); }
+
+/* ---------- storage: IndexedDB first, a copy in localStorage ---------- */
+function db() {
+  return new Promise((res, rej) => { const r = indexedDB.open('field-visit-tracker', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function dbGet(k) { try { const d = await db(); return await new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (e) { return undefined; } }
+async function dbSet(k, v) { try { const d = await db(); await new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); return true; } catch (e) { return false; } }
+function lsGet(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : undefined; } catch (e) { return undefined; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+async function saveNow() {
+  clearTimeout(saveTimer); saveTimer = 0;
+  const a = await dbSet('data', D), b = lsSet('fvt-data', D);
+  storageNote = a || b ? '' : 'This browser refused to store the entries. Make a backup now (More, Backup) and do not close the page.';
+}
+function touch() { D.changed = new Date().toISOString(); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
+async function loadAll() {
+  P = (await dbGet('pack')) || lsGet('fvt-pack') || null;
+  const a = await dbGet('data'), b = lsGet('fvt-data');
+  const pick = a && b ? (String(a.changed || '') >= String(b.changed || '') ? a : b) : (a || b);
+  if (pick && pick.v === 1) D = Object.assign(fresh(), pick);
+  if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (e) { /* not granted */ } }
+}
+async function setPack(p) { P = p; cache.clear(); await dbSet('pack', p); lsSet('fvt-pack', p); }
+
+/* ---------- contacts ---------- */
+function merged(c) { const o = D.c[c.id] || {}; return Object.assign({}, c, o, {st: Object.assign({}, c.st || {}, o.st || {})}); }
+function allContacts() { return P.contacts.concat(D.added).map(merged); }
+function getContact(id) { const c = P.contacts.find(x => x.id === id) || D.added.find(x => x.id === id); return c ? merged(c) : null; }
+function ed(id) { return D.c[id] || (D.c[id] = {}); }
+function setStatus(id, purpose, value) { const e = ed(id); e.st = e.st || {}; e.st[purpose] = value; touch(); }
+function codeRow(code) { return (P.lists.codes || []).find(r => r[0] === code) || [code || '', '', '', '']; }
+function overall(c) { const v = Object.values(c.st || {}); for (const s of PURPOSE_ORDER) if (v.includes(s)) return s; return 'No purpose set'; }
+function isLive(c) { return Object.values(c.st || {}).some(s => LIVE.includes(s)); }
+function saidNo(c) { return Object.keys(c.st || {}).filter(p => c.st[p] === 'Rejected'); }
+function approached(c) { return Object.values(c.st || {}).some(s => LIVE.includes(s) || s === 'Rejected'); }
+function isDropped(c) { const v = Object.values(c.st || {}); return v.length > 0 && v.every(s => s === 'Dropped'); }
+function newId(place) {
+  const pre = (P.lists.prefix || {})[place] || (norm(place).replace(/[^a-z]/g, '').slice(0, 2).toUpperCase() || 'XX');
+  let n = 1; const ids = new Set(D.added.map(c => c.id)); while (ids.has(pre + '-N' + pad(n))) n++; return pre + '-N' + pad(n);
+}
+
+/* ---------- survey rules: a small reader for the nine patterns the forms use ---------- */
+const TOK = /\s*(\$\{[^}]+\}|'[^']*'|\d+(?:\.\d+)?|count-selected|selected|not|and|or|!=|>=|<=|=|>|<|\(|\)|,|\.)/y;
+function lex(src) { const out = []; let i = 0; while (i < src.length) { if (!src.slice(i).trim()) break; TOK.lastIndex = i; const m = TOK.exec(src); if (!m) throw new Error('Cannot read the rule: ' + src); out.push(m[1]); i = TOK.lastIndex; } return out; }
+function truthy(v) { return Array.isArray(v) ? v.length > 0 : v !== '' && v != null && v !== false && v !== 0; }
+function compare(a, op, b) {
+  const x = num(a), y = num(b), both = x !== null && y !== null;
+  if (op === '=' || op === '!=') { const eq = both ? x === y : String(a == null ? '' : a) === String(b == null ? '' : b); return op === '=' ? eq : !eq; }
+  if (!both) return false; return op === '>=' ? x >= y : op === '<=' ? x <= y : op === '>' ? x > y : x < y;
+}
+function evalRule(src, get, self) {
+  const t = lex(src); let i = 0;
+  const eat = x => { if (t[i] !== x) throw new Error('Rule not understood: ' + src); i++; };
+  function prim() {
+    const k = t[i++]; if (k === undefined) throw new Error('Rule ends early: ' + src);
+    if (k === 'not') { eat('('); const v = or(); eat(')'); return !truthy(v); }
+    if (k === 'selected') { eat('('); const a = prim(); eat(','); const b = prim(); eat(')'); return Array.isArray(a) ? a.includes(String(b)) : String(a == null ? '' : a) === String(b); }
+    if (k === 'count-selected') { eat('('); const a = prim(); eat(')'); return Array.isArray(a) ? a.length : (a === '' || a == null ? 0 : 1); }
+    if (k === '(') { const v = or(); eat(')'); return v; }
+    if (k === '.') return self; if (k[0] === '$') return get(k.slice(2, -1)); if (k[0] === "'") return k.slice(1, -1);
+    if (/^\d/.test(k)) return Number(k); throw new Error('Rule not understood: ' + src);
+  }
+  function cmp() { const a = prim(); if (['=', '!=', '>=', '<=', '>', '<'].includes(t[i])) { const op = t[i++]; return compare(a, op, prim()); } return a; }
+  function and() { let v = cmp(); while (t[i] === 'and') { i++; const w = cmp(); v = truthy(v) && truthy(w); } return v; }
+  function or() { let v = and(); while (t[i] === 'or') { i++; const w = and(); v = truthy(v) || truthy(w); } return v; }
+  const v = or(); if (i < t.length) throw new Error('Rule not understood: ' + src); return v;
+}
+const ruleErrors = [];
+function getter(scope, root) { return n => (scope && Object.prototype.hasOwnProperty.call(scope, n)) ? scope[n] : root[n]; }
+function relevant(row, scope, root) { if (!row.rel) return true; try { return truthy(evalRule(row.rel, getter(scope, root), null)); } catch (e) { ruleErrors.push(e.message); return true; } }
+function constraintOk(row, value, scope, root) {
+  if (!row.con || value === '' || value == null || (Array.isArray(value) && !value.length)) return true;
+  const self = (row.t === 'integer' || row.t === 'decimal') ? Number(value) : value;
+  if ((row.t === 'integer' || row.t === 'decimal') && isNaN(self)) return false;
+  if (row.t === 'integer' && !Number.isInteger(self)) return false;
+  try { return truthy(evalRule(row.con, getter(scope, root), self)); } catch (e) { ruleErrors.push(e.message); return true; }
+}
+const cache = new Map();
+function formOf(code) { return P.forms.find(f => f.code === code); }
+function pagesOf(form) {
+  if (cache.has(form.code)) return cache.get(form.code);
+  const root = {k: []}, st = [root];
+  for (const r of form.rows) {
+    if (r.t === 'begin_group' || r.t === 'begin_repeat') { const n = {r, k: [], rep: r.t === 'begin_repeat'}; st[st.length - 1].k.push(n); st.push(n); }
+    else if (r.t === 'end_group' || r.t === 'end_repeat') { if (st.length > 1) st.pop(); } else st[st.length - 1].k.push({r});
+  }
+  const pages = []; let loose = [];
+  for (const n of root.k) { if (n.k && !n.rep) { if (loose.length) { pages.push({k: loose}); loose = []; } pages.push({head: n.r, k: n.k}); } else loose.push(n); }
+  if (loose.length) pages.push({k: loose});
+  const refs = new Set(); for (const r of form.rows) for (const key of ['rel', 'rc']) for (const m of String(r[key] || '').matchAll(/\$\{([^}]+)\}/g)) refs.add(m[1]);
+  const out = {pages, refs}; cache.set(form.code, out); return out;
+}
+function repCount(node, scope, root) { const m = /\$\{([^}]+)\}/.exec(node.r.rc || ''); const n = m ? num(getter(scope, root)(m[1])) : null; return Math.max(0, Math.min(40, n == null ? 0 : Math.floor(n))); }
+function label(row, lang) { return (lang === 'ar' ? row.ar : row.en) || row.en || row.ar || row.n || ''; }
+function choiceLabel(form, list, name, lang) { const c = (form.choices[list] || []).find(x => x[0] === name); return c ? (lang === 'ar' ? c[1] : c[2]) || c[2] || c[1] : name; }
+function isEmpty(v) { return v == null || v === '' || (Array.isArray(v) && !v.length); }
+/* walks every question that is shown at present and calls fn(row, scope, repeatName, instanceNo) */
+function walk(form, answers, fn, onlyPage) {
+  const {pages} = pagesOf(form);
+  const go = (nodes, scope, rep, inst) => {
+    for (const n of nodes) {
+      if (n.k) {
+        if (!relevant(n.r, scope, answers)) continue;
+        if (n.rep) { const cnt = repCount(n, scope, answers), arr = Array.isArray(scope[n.r.n]) ? scope[n.r.n] : []; for (let i = 0; i < cnt; i++) go(n.k, arr[i] || {}, n.r.n, i + 1); }
+        else go(n.k, scope, rep, inst);
+      } else if (n.r.t !== 'note' && relevant(n.r, scope, answers)) fn(n.r, scope, rep, inst);
+    }
+  };
+  pages.forEach((p, i) => { if (onlyPage != null && onlyPage !== i) return; if (p.head && !relevant(p.head, answers, answers)) return; go(p.k, answers, '', 0); });
+}
+function visiblePages(form, answers) { const {pages} = pagesOf(form); return pages.map((p, i) => i).filter(i => !pages[i].head || relevant(pages[i].head, answers, answers)); }
+function problems(form, answers, onlyPage) {
+  const out = [];
+  walk(form, answers, (row, scope) => {
+    const v = scope[row.n];
+    if (row.req && isEmpty(v)) out.push({row, scope, msg: 'An answer is needed here.'});
+    else if (!constraintOk(row, v, scope, answers)) out.push({row, scope, msg: row.cmEn || 'This answer is outside the allowed range.', msgAr: row.cmAr});
+  }, onlyPage);
+  return out;
+}
+/* keeps only the answers that are shown, as a form tool does when a form is finalised */
+function pruned(form, answers) {
+  const out = {}; const {pages} = pagesOf(form);
+  const go = (nodes, scope, target) => {
+    for (const n of nodes) {
+      if (n.k) {
+        if (!relevant(n.r, scope, answers)) continue;
+        if (n.rep) { const cnt = repCount(n, scope, answers), arr = Array.isArray(scope[n.r.n]) ? scope[n.r.n] : []; target[n.r.n] = []; for (let i = 0; i < cnt; i++) { const t = {}; go(n.k, arr[i] || {}, t); target[n.r.n].push(t); } }
+        else go(n.k, scope, target);
+      } else if (n.r.t !== 'note' && relevant(n.r, scope, answers) && !isEmpty(scope[n.r.n])) target[n.r.n] = scope[n.r.n];
+    }
+  };
+  pages.forEach(p => { if (p.head && !relevant(p.head, answers, answers)) return; go(p.k, answers, out); });
+  return out;
+}
+function startSurvey(code, c) {
+  const form = formOf(code), names = new Set(form.rows.map(r => r.n)), a = {};
+  if (c) {
+    if (names.has('contact_id')) a.contact_id = c.id; if (names.has('shop_code')) a.shop_code = c.id; if (names.has('company_name')) a.company_name = c.name;
+    const city = (P.lists.cityChoice || {})[c.place]; const cr = form.rows.find(r => r.n === 'city');
+    if (city && cr && (form.choices[cr.l] || []).some(x => x[0] === city)) a.city = city;
+    if (names.has('area') && c.area) a.area = c.area;
+  }
+  for (const n of ['answer_date', 'visit_date']) if (names.has(n)) a[n] = today();
+  const s = {sid: 'S' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), form: code, cid: c ? c.id : '', name: c ? c.name : '', started: today(), updated: today(), done: false, lang: 'ar', a};
+  D.surveys.push(s); touch(); return s;
+}
+
+/* ---------- navigation ---------- */
+function go(view, root) { const cur = stack[stack.length - 1]; if (cur) cur.y = window.scrollY; if (root) stack = []; stack.push(view); render(); }
+function back() { if (stack.length > 1) { stack.pop(); render(); } }
+/* one spare history entry, so that the phone's back key steps back inside the app before it leaves it */
+function spare() { try { history.pushState({fvt: 1}, ''); } catch (e) { /* a file page may refuse */ } }
+window.addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); render(); spare(); } });
+backEl.addEventListener('click', back);
+function setHead(title, action, onAction) { titleEl.textContent = title; backEl.hidden = stack.length < 2; actEl.hidden = !action; actEl.textContent = action || ''; actEl.onclick = onAction || null; }
+function render(keepFocus) {
+  const cur = stack[stack.length - 1], key = keepFocus && document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : '';
+  main.replaceChildren(); main.removeAttribute('dir');
+  if (!P) { tabsEl.hidden = true; setHead('Field visit tracker'); viewWelcome(); return; }
+  tabsEl.hidden = false; tabsEl.replaceChildren(...TABS.map(([v, t]) => $('button', {class: stack[0].v === v ? 'on' : '', text: t, onclick: () => go({v}, true)})));
+  if (storageNote) main.append($('div', {class: 'warnbox', text: storageNote}));
+  (VIEWS[cur.v] || VIEWS.today)(cur);
+  if (key) { const el = [...main.querySelectorAll('[data-k]')].find(x => x.dataset.k === key); if (el) el.focus(); } else window.scrollTo(0, cur.y || 0);
+}
+function refresh() { const cur = stack[stack.length - 1]; cur.y = window.scrollY; render(); }
+
+/* ---------- files ---------- */
+async function giveFile(name, text, type) {
+  const blob = new Blob([text], {type});
+  try { const file = new File([blob], name, {type}); if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: name}); return 'shared'; } }
+  catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  const a = $('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); a.remove(); return 'saved';
+}
+function pickFile(onText, id) {
+  const i = $('input', {type: 'file', id: id || 'filepick'}); /* no file-type filter: some phones grey out files they do not recognise */
+  i.addEventListener('change', () => { const f = i.files && i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => onText(String(r.result), f.name); r.readAsText(f); });
+  return i;
+}
+function csv(rows) { return '\ufeff' + rows.map(r => r.map(v => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n'); }
+function readPack(text) { let p; try { p = JSON.parse(text); } catch (e) { return 'This file is not a data pack.'; } if (!p || p.kind !== 'field-visit-pack' || !Array.isArray(p.contacts) || !Array.isArray(p.forms) || !p.lists) return 'This file is not a data pack.'; return p; }
+
+/* ---------- views ---------- */
+const VIEWS = {};
+function viewWelcome() {
+  const msg = $('div', {class: 'err'});
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Load the data pack'}),
+    $('p', {text: 'The app is empty until a data pack is loaded: the contact list and the survey forms. The pack is a file on this device. It is read here and is not sent anywhere.'}),
+    field('Data pack file', pickFile(async text => { const p = readPack(text); if (typeof p === 'string') { msg.textContent = p; return; } await setPack(p); stack = [{v: 'today'}]; render(); }, 'pick-pack')), msg,
+    $('button', {class: 'btn', text: 'Try with example data', onclick: async () => { await setPack(DEMO); stack = [{v: 'today'}]; render(); }})));
+}
+
+function contactRow(c, extra) {
+  const o = overall(c), cr = codeRow(c.code);
+  return $('button', {class: 'row', onclick: () => go({v: 'detail', id: c.id})}, $('b', {text: c.name, dir: 'auto'}),
+    $('small', {text: [c.id, c.place, cr[2]].filter(Boolean).join(' · ')}), $('div', {}, stBadge(o), c.prio ? badge('Priority ' + c.prio) : '', c.checkFirst ? badge('Check first', 's-warn') : '',
+      c.planned ? badge('Planned ' + nice(c.planned)) : '', extra ? badge(extra) : ''));
+}
+function filtered() {
+  const q = norm(F.q).split(' ').filter(Boolean), focus = new Set(P.lists.focus || []);
+  const rows = allContacts().filter(c => {
+    if (F.hideDropped && isDropped(c) && !q.length) return false;
+    if (F.place && c.place !== F.place) return false; if (F.code && c.code !== F.code) return false; if (F.focus && !focus.has(c.code)) return false;
+    if (F.purpose && !(F.purpose in c.st)) return false;
+    if (F.status) { const s = F.purpose ? c.st[F.purpose] : overall(c); if (s !== F.status) return false; }
+    if (q.length) { const hay = norm([c.name, c.id, c.area, codeRow(c.code)[2], c.what, c.person].join(' ')); if (!q.every(t => hay.includes(t))) return false; }
+    return true;
+  });
+  const nq = norm(F.q);
+  const rank = c => { if (!nq) return 0; const n = norm(c.name); return n.startsWith(nq) ? 0 : n.includes(nq) ? 1 : 2; };
+  return rows.sort((a, b) => rank(a) - rank(b) || String(a.prio || 'Z').localeCompare(String(b.prio || 'Z')) || a.name.localeCompare(b.name));
+}
+VIEWS.contacts = () => {
+  setHead('Contacts');
+  const list = $('div'), count = $('div', {class: 'mut'});
+  const draw = () => {
+    const rows = filtered(); count.textContent = rows.length + ' shown';
+    list.replaceChildren(...rows.slice(0, 150).map(c => contactRow(c)));
+    if (rows.length > 150) list.append($('div', {class: 'mut', text: 'The first 150 are shown. Type a name or use the filters.'}));
+    if (F.q.trim().length >= 2) list.append($('button', {class: 'btn p w', id: 'addnew', text: 'Not in the list? Add “' + F.q.trim() + '” as a new contact', onclick: () => go({v: 'new', name: F.q.trim()})}));
+  };
+  const search = $('input', {type: 'search', id: 'search', placeholder: 'Type a name', value: F.q, autocomplete: 'off', oninput: e => { F.q = e.target.value; draw(); }});
+  const codes = [['', 'All activities']].concat((P.lists.codes || []).map(r => [r[0], r[2]]));
+  main.append(search,
+    $('div', {class: 'grid2', style: 'margin-top:8px'}, sel([['', 'All places']].concat(P.lists.places || []), F.place, v => { F.place = v; draw(); }, {id: 'f-place'}), sel(codes, F.code, v => { F.code = v; draw(); }, {id: 'f-code'}),
+      sel([['', 'Any purpose']].concat(P.lists.purposes || []), F.purpose, v => { F.purpose = v; draw(); }, {id: 'f-purpose'}), sel([['', 'Any status']].concat(P.lists.status || []), F.status, v => { F.status = v; draw(); }, {id: 'f-status'})),
+    $('div', {class: 'chips'}, $('button', {class: 'chip' + (F.focus ? ' on' : ''), id: 'f-focus', text: 'My focus', onclick: () => { F.focus = !F.focus; refresh(); }}),
+      $('button', {class: 'chip' + (F.hideDropped ? ' on' : ''), text: 'Hide dropped', onclick: () => { F.hideDropped = !F.hideDropped; refresh(); }}),
+      $('button', {class: 'chip', text: 'Clear filters', onclick: () => { Object.assign(F, {q: '', place: '', code: '', purpose: '', status: '', focus: false, hideDropped: true}); refresh(); }}),
+      $('button', {class: 'chip', id: 'addblank', text: 'Add a contact', onclick: () => go({v: 'new', name: ''})})), count, list);
+  draw();
+};
+VIEWS.new = cur => {
+  setHead('New contact');
+  const d = cur.draft || (cur.draft = {name: cur.name || '', place: F.place || (P.lists.places || [''])[0], area: '', code: F.code || '', person: '', purposes: {}});
+  const err = $('div', {class: 'err'});
+  const same = allContacts().filter(c => norm(c.name) === norm(d.name));
+  main.append($('div', {class: 'card'},
+    field('Name', $('input', {value: d.name, id: 'n-name', oninput: e => { d.name = e.target.value; }})),
+    field('Place', sel(P.lists.places || [], d.place, v => { d.place = v; }, {id: 'n-place'})),
+    field('Area or district', $('input', {value: d.area, oninput: e => { d.area = e.target.value; }})),
+    field('Activity', sel([['', 'Choose']].concat((P.lists.codes || []).map(r => [r[0], r[1] + ': ' + r[2]])), d.code, v => { d.code = v; }, {id: 'n-code'})),
+    field('Contact person and phone (optional)', $('input', {value: d.person, oninput: e => { d.person = e.target.value; }})),
+    $('label', {class: 'f', text: 'What I approach them for'}),
+    $('div', {class: 'chips'}, (P.lists.purposes || []).map(p => $('button', {class: 'chip' + (d.purposes[p] ? ' on' : ''), 'data-p': p, text: p, onclick: () => { d.purposes[p] = !d.purposes[p]; refresh(); }}))),
+    same.length ? $('div', {class: 'warnbox', text: 'A contact with this name is already in the list: ' + same.map(c => c.id).join(', ') + '.'}) : '', err,
+    $('button', {class: 'btn p w', id: 'n-save', text: 'Save the contact', onclick: () => {
+      if (!d.name.trim()) { err.textContent = 'A name is needed.'; return; }
+      const st = {}; for (const p of P.lists.purposes || []) if (d.purposes[p]) st[p] = 'Not contacted';
+      const id = newId(d.place), cr = codeRow(d.code);
+      D.added.push({id, name: d.name.trim(), place: d.place, area: d.area.trim(), prio: '', st, code: d.code, form: '', also: '', how: cr[3] || '', what: '', why: '', pub: '', conf: '', notes: '', added: today()});
+      if (d.person.trim()) ed(id).person = d.person.trim();
+      touch(); stack.pop(); F.q = ''; go({v: 'detail', id});
+    }})));
+};
+VIEWS.detail = cur => {
+  const c = getContact(cur.id); if (!c) { back(); return; }
+  setHead(c.name);
+  const e = () => ed(c.id), cr = codeRow(c.code), statuses = P.lists.status || [];
+  const set = (k, v) => { e()[k] = v; touch(); };
+  const head = $('div', {class: 'card'}, $('b', {text: c.name, dir: 'auto', style: 'font-size:18px;display:block'}), $('div', {class: 'mut', text: [c.id, c.place, cr[1], cr[2]].filter(Boolean).join(' · ')}),
+    $('div', {}, stBadge(overall(c)), c.prio ? badge('Priority ' + c.prio) : '', c.added ? badge('Added by me') : '', saidNo(c).length ? badge('Said no to: ' + saidNo(c).join(', '), 's-Rejected') : ''));
+  main.append(head);
+  if (c.checkFirst) main.append($('div', {class: 'warnbox', text: 'Check first. A check comes before any visit to this contact. The reason is in the reference file kept at home.'}));
+  const stCard = $('div', {class: 'card'}, $('h2', {text: 'Status by purpose'}));
+  for (const p of P.lists.purposes || []) if (p in c.st) stCard.append($('div', {class: 'pair'}, $('span', {text: p}), sel(statuses, c.st[p], v => { setStatus(c.id, p, v); if (LIVE.includes(v) || v === 'Rejected') { if (!c.last) e().last = today(); } refresh(); }, {'data-p': p})));
+  const rest = (P.lists.purposes || []).filter(p => !(p in c.st));
+  if (rest.length) stCard.append(sel([['', 'Add a purpose']].concat(rest), '', v => { if (v) { setStatus(c.id, v, 'Not contacted'); refresh(); } }, {id: 'd-addpurpose'}));
+  if (saidNo(c).length && !String(c.note || '').trim()) stCard.append($('div', {class: 'err', text: 'A refusal needs its reason in the outcome note below.'}));
+  main.append(stCard);
+  const kv = $('div', {class: 'card'}, $('h2', {text: 'Follow-up'}),
+    $('div', {class: 'grid2'}, field('Planned visit', $('input', {type: 'date', value: c.planned || '', id: 'd-planned', onchange: x => set('planned', x.target.value)})),
+      field('Last contact', $('input', {type: 'date', value: c.last || '', id: 'd-last', onchange: x => set('last', x.target.value)}))),
+    field('Outcome note', $('textarea', {id: 'd-note', dir: 'auto', oninput: x => set('note', x.target.value)}, c.note || '')),
+    field('Next action', $('input', {value: c.next || '', id: 'd-next', dir: 'auto', oninput: x => set('next', x.target.value)})),
+    field('Next action date', $('input', {type: 'date', value: c.nextDate || '', id: 'd-nextdate', onchange: x => set('nextDate', x.target.value)})),
+    field('Area or district', $('input', {value: c.area || '', dir: 'auto', oninput: x => set('area', x.target.value)})),
+    field('I know someone there', sel([['', ''], 'Yes', 'No'], c.know || '', v => set('know', v))),
+    field('Contact person and phone (optional)', $('input', {value: c.person || '', dir: 'auto', oninput: x => set('person', x.target.value)})),
+    ((P.lists.letterPurpose || '') in c.st && (P.lists.letter || []).length) ? field(P.lists.letterLabel || 'Letter', sel(P.lists.letter, c.letter || P.lists.letter[0], v => set('letter', v))) : '');
+  main.append(kv);
+  const mine = D.surveys.filter(s => s.cid === c.id), forms = P.forms.map(f => [f.code, f.code + ' ' + f.title]);
+  const sv = $('div', {class: 'card'}, $('h2', {text: 'Surveys'}),
+    c.form && formOf(c.form) ? $('button', {class: 'btn p', id: 'd-start', text: 'Start ' + c.form, onclick: () => { const s = startSurvey(c.form, c); go({v: 'run', sid: s.sid, page: 0}); }}) : '',
+    sel([['', 'Start another form']].concat(forms), '', v => { if (v) { const s = startSurvey(v, c); go({v: 'run', sid: s.sid, page: 0}); } }, {id: 'd-other', style: 'margin-top:8px'}),
+    c.also ? $('div', {class: 'mut', text: 'Also possible, another day: ' + c.also}) : '',
+    mine.map(s => surveyRow(s)), $('button', {class: 'btn', text: 'Opening lines', onclick: () => go({v: 'lines', id: c.id})}));
+  main.append(sv);
+  const info = $('div', {class: 'card'}, $('h2', {text: 'About this contact'}));
+  for (const [k, t] of [['how', 'How to reach (draft)'], ['what', 'What they do'], ['why', 'Why this one'], ['pub', 'Public contact'], ['conf', 'Confidence of the source'], ['notes', 'Notes']])
+    if (c[k]) info.append($('div', {class: 'kv'}, $('b', {text: t}), $('span', {text: c[k], dir: 'auto'})));
+  main.append(info);
+};
+VIEWS.lines = cur => {
+  setHead('Opening lines'); const c = cur.id ? getContact(cur.id) : null;
+  const rows = (P.approach || []).filter(a => !c || a.purpose in c.st || !(P.lists.purposes || []).includes(a.purpose));
+  for (const a of rows) main.append($('div', {class: 'card'}, $('h2', {text: a.purpose}), $('div', {class: 'kv'}, $('b', {text: 'What the visit is for'}), a.for), $('div', {class: 'kv'}, $('b', {text: 'What to carry'}), a.carry),
+    a.ar ? $('div', {class: 'note', dir: 'rtl', text: a.ar}) : '', a.en ? $('div', {class: 'note', text: a.en}) : '', $('div', {class: 'kv'}, $('b', {text: 'Limits'}), a.limits)));
+  if ((P.rules || []).length) main.append($('div', {class: 'card'}, $('h2', {text: 'Rules for every visit'}), P.rules.map(r => $('div', {class: 'kv', text: r}))));
+};
+
+VIEWS.today = cur => {
+  setHead('Today');
+  const day = cur.day || today(), all = allContacts();
+  main.append($('div', {class: 'card'}, field('Day shown', $('input', {type: 'date', value: day, id: 't-day', onchange: e => { cur.day = e.target.value || today(); refresh(); }})),
+    $('div', {class: 'mut', text: P.title + '. ' + all.length + ' contacts.'})));
+  if (D.changed && (!D.lastBackup || D.lastBackup.slice(0, 10) < today()) && D.changed > (D.lastBackup || ''))
+    main.append($('div', {class: 'warnbox'}, D.lastBackup ? 'Last backup: ' + nice(D.lastBackup.slice(0, 10)) + '. ' : 'No backup yet. ', 'The entries exist on this phone only.', $('button', {class: 'btn', text: 'Back up now', onclick: () => go({v: 'more'}, true)})));
+  const sec = (title, rows, extra) => { const b = $('div', {class: 'card'}, $('h2', {text: title + ' (' + rows.length + ')'})); if (!rows.length) b.append($('div', {class: 'mut', text: 'None.'})); for (const c of rows.slice(0, 40)) b.append(contactRow(c, extra ? extra(c) : '')); if (rows.length > 40) b.append($('div', {class: 'mut', text: 'The first 40 are shown.'})); main.append(b); };
+  sec('Planned for the day', all.filter(c => c.planned === day));
+  sec('Due: next action on or before the day', all.filter(c => c.nextDate && c.nextDate <= day).sort((a, b) => a.nextDate.localeCompare(b.nextDate)), c => (c.next || 'Next action') + ', ' + nice(c.nextDate));
+  sec('Open or yes', all.filter(isLive));
+  sec('Said no', all.filter(c => saidNo(c).length), c => 'No to ' + saidNo(c).join(', '));
+};
+
+function surveyRow(s) {
+  const f = formOf(s.form);
+  return $('button', {class: 'row', onclick: () => go({v: 'run', sid: s.sid, page: 0})}, $('b', {text: s.form + ' ' + (f ? f.title : ''), dir: 'auto'}),
+    $('small', {text: [s.name || 'No contact', nice(s.updated)].join(' · ')}), $('div', {}, s.done ? badge('Complete', 's-Opportunity') : badge('Draft', 's-warn')));
+}
+VIEWS.surveys = () => {
+  setHead('Surveys');
+  for (const f of P.forms) {
+    const done = D.surveys.filter(s => s.form === f.code && s.done).length;
+    main.append($('div', {class: 'card'}, $('h2', {text: f.code + ' ' + f.title}), $('div', {class: 'mut', text: f.use}),
+      $('div', {}, badge('Done ' + done + (f.target ? ' of ' + f.target : ''), f.target && done >= f.target ? 's-Opportunity' : ''), f.minutes ? badge(f.minutes + ' minutes') : ''),
+      $('button', {class: 'btn', 'data-form': f.code, text: 'Start ' + f.code, onclick: () => go({v: 'pick', form: f.code})})));
+  }
+  const saved = D.surveys.slice().sort((a, b) => (a.done - b.done) || String(b.updated).localeCompare(String(a.updated)));
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Saved forms (' + saved.length + ')'}), saved.length ? saved.map(surveyRow) : $('div', {class: 'mut', text: 'None yet.'})));
+};
+VIEWS.pick = cur => {
+  setHead('Who is it with?'); const list = $('div');
+  const draw = q => { const n = norm(q).split(' ').filter(Boolean); const rows = allContacts().filter(c => !isDropped(c) && n.every(t => norm(c.name + ' ' + c.id).includes(t))).slice(0, 40);
+    list.replaceChildren(...rows.map(c => $('button', {class: 'row', onclick: () => { const s = startSurvey(cur.form, c); stack.pop(); go({v: 'run', sid: s.sid, page: 0}); }}, $('b', {text: c.name, dir: 'auto'}), $('small', {text: c.id + ' · ' + c.place})))); };
+  main.append($('input', {type: 'search', placeholder: 'Type a name', id: 'p-search', oninput: e => draw(e.target.value)}),
+    $('button', {class: 'btn w', id: 'p-none', text: 'Start without a contact', onclick: () => { const s = startSurvey(cur.form, null); stack.pop(); go({v: 'run', sid: s.sid, page: 0}); }}), $('div', {style: 'height:8px'}), list);
+  draw('');
+};
+VIEWS.run = cur => {
+  const s = D.surveys.find(x => x.sid === cur.sid); if (!s) { back(); return; }
+  const form = formOf(s.form); if (!form) { back(); return; }
+  const {pages, refs} = pagesOf(form), vis = visiblePages(form, s.a), lang = s.lang || 'ar', ar = lang === 'ar';
+  if (cur.page > vis.length) cur.page = vis.length;
+  setHead(s.form + (s.name ? ' · ' + s.name : ''), ar ? 'English' : 'عربي', () => { s.lang = ar ? 'en' : 'ar'; touch(); refresh(); });
+  const changed = (row, scope, v) => { if (isEmpty(v)) delete scope[row.n]; else scope[row.n] = v; s.updated = today(); if (s.done) s.done = false; touch(); };
+  const wrap = $('div', {dir: ar ? 'rtl' : 'ltr'});
+  const T = (en, a) => ar ? a : en;
+  if (cur.page >= vis.length) {
+    const all = problems(form, s.a);
+    wrap.append($('div', {class: 'card'}, $('h2', {text: T('End of the form', 'نهاية الاستمارة')}),
+      all.length ? $('div', {class: 'err', text: T(all.length + ' answers need a look before the form can be marked complete.', 'توجد ' + all.length + ' إجابات تحتاج إلى مراجعة قبل إكمال الاستمارة.')}) : $('div', {class: 'mut', text: T('All required answers are in.', 'جميع الإجابات المطلوبة موجودة.')}),
+      $('button', {class: 'btn p w', id: 'r-complete', text: T('Mark complete', 'إكمال الاستمارة'), onclick: () => {
+        const bad = problems(form, s.a); if (bad.length) { const pi = vis.findIndex(i => problems(form, s.a, i).length); cur.page = Math.max(0, pi); cur.showErr = true; refresh(); return; }
+        s.a = pruned(form, s.a); s.done = true; s.updated = today(); if (s.cid) { const e = ed(s.cid); if (!e.last || e.last < s.updated) e.last = s.updated; } touch(); back(); }}),
+      $('button', {class: 'btn w', id: 'r-draft', text: T('Save as a draft and close', 'حفظ كمسودة وإغلاق'), onclick: () => { touch(); back(); }}),
+      $('button', {class: 'btn d w', text: T('Delete this form', 'حذف هذه الاستمارة'), onclick: () => { if (confirm(T('Delete this form and its answers?', 'حذف هذه الاستمارة وإجاباتها؟'))) { D.surveys = D.surveys.filter(x => x !== s); touch(); back(); } }})));
+  } else {
+    const page = pages[vis[cur.page]], errs = cur.showErr ? problems(form, s.a, vis[cur.page]) : [];
+    wrap.append($('div', {class: 'mut', text: T('Part ' + (cur.page + 1) + ' of ' + vis.length, 'الجزء ' + (cur.page + 1) + ' من ' + vis.length)}));
+    if (page.head) wrap.append($('h2', {text: label(page.head, lang), style: 'margin:6px 0;color:var(--head);font-size:18px'}));
+    const draw = (nodes, scope, into, keyPre) => {
+      for (const n of nodes) {
+        if (n.k) {
+          if (!relevant(n.r, scope, s.a)) continue;
+          if (n.rep) {
+            const m = /\$\{([^}]+)\}/.exec(n.r.rc || ''), cnt = repCount(n, scope, s.a); if (!Array.isArray(scope[n.r.n])) scope[n.r.n] = [];
+            for (let i = 0; i < cnt; i++) { if (!scope[n.r.n][i]) scope[n.r.n][i] = {}; const box = $('div', {class: 'rep'}, $('h3', {text: label(n.r, lang) + ' ' + (i + 1)})); draw(n.k, scope[n.r.n][i], box, keyPre + n.r.n + i + '.'); into.append(box); }
+            if (m) into.append($('button', {class: 'btn', 'data-add': n.r.n, text: T('Add another: ', 'إضافة: ') + label(n.r, lang), onclick: () => { s.a[m[1]] = String(cnt + 1); s.updated = today(); touch(); refresh(); }}));
+          } else { into.append($('h3', {text: label(n.r, lang)})); draw(n.k, scope, into, keyPre); }
+          continue;
+        }
+        const row = n.r; if (!relevant(row, scope, s.a)) continue;
+        if (row.t === 'note') { into.append($('div', {class: 'note', text: label(row, lang)})); continue; }
+        const key = keyPre + row.n, v = scope[row.n], q = $('div', {class: 'q', 'data-q': key}, $('div', {class: 'lab'}, label(row, lang), row.req ? $('span', {class: 'req', text: ' *'}) : ''));
+        const errEl = $('div', {class: 'err'}), pr = errs.find(x => x.row === row && x.scope === scope); if (pr) errEl.textContent = ar && pr.msgAr ? pr.msgAr : (ar && !pr.msgAr ? 'هذه الإجابة مطلوبة.' : pr.msg);
+        const live = val => { errEl.textContent = constraintOk(row, val, scope, s.a) ? '' : (ar ? row.cmAr : row.cmEn) || 'This answer is outside the allowed range.'; };
+        if (row.t === 'select_one' || row.t === 'select_multiple') {
+          const multi = row.t === 'select_multiple', cur0 = multi ? (Array.isArray(v) ? v : []) : v;
+          for (const ch of form.choices[row.l] || []) {
+            const on = multi ? cur0.includes(ch[0]) : cur0 === ch[0];
+            q.append($('div', {class: 'opt' + (multi ? ' m' : '') + (on ? ' on' : ''), role: 'button', tabindex: '0', 'data-v': ch[0], onclick: () => {
+              let nv; if (multi) { nv = on ? cur0.filter(x => x !== ch[0]) : cur0.concat([ch[0]]); } else nv = on ? '' : ch[0];
+              changed(row, scope, nv); refresh(); }}, $('i'), $('span', {text: ar ? ch[1] || ch[2] : ch[2] || ch[1]})));
+          }
+        } else if (row.t === 'text') {
+          q.append($('textarea', {'data-k': key, dir: 'auto', rows: '2', style: 'min-height:48px', oninput: x => changed(row, scope, x.target.value)}, v || ''));
+        } else {
+          const isNum = row.t === 'integer' || row.t === 'decimal';
+          q.append($('input', {'data-k': key, type: row.t === 'date' ? 'date' : 'text', inputmode: row.t === 'integer' ? 'numeric' : row.t === 'decimal' ? 'decimal' : null, dir: 'ltr', value: v == null ? '' : v,
+            oninput: x => { const val = isNum ? x.target.value.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(',', '.').trim() : x.target.value; changed(row, scope, val); live(val); },
+            onchange: () => { if (refs.has(row.n)) setTimeout(() => { stack[stack.length - 1].y = window.scrollY; render(true); window.scrollTo(0, stack[stack.length - 1].y); }, 0); }}));
+        }
+        q.append(errEl); into.append(q);
+      }
+    };
+    draw(page.k, s.a, wrap, '');
+  }
+  const nextLabel = cur.page >= vis.length - 1 ? T('To the end', 'إلى النهاية') : T('Next', 'التالي');
+  const bar = $('div', {class: 'bar'}, cur.page > 0 ? $('button', {class: 'btn', id: 'r-prev', text: T('Previous', 'السابق'), onclick: () => { cur.page--; cur.showErr = false; cur.y = 0; render(); }}) : '',
+    cur.page < vis.length ? $('button', {class: 'btn p', id: 'r-next', text: nextLabel, onclick: () => {
+      if (problems(form, s.a, vis[cur.page]).length) { cur.showErr = true; refresh(); const el = main.querySelector('.err:not(:empty)'); if (el) el.scrollIntoView({block: 'center'}); return; }
+      cur.page++; cur.showErr = false; cur.y = 0; render(); }}) : '');
+  main.append(wrap, bar);
+};
+
+/* ---------- prices ---------- */
+function cityGroup(v) { for (const [place, names] of Object.entries(P.lists.cityGroups || {})) if (names.includes(v)) return place; return v ? 'Other' : ''; }
+function rateFor(date, city) {
+  const ok = D.rates.filter(r => r.date && r.date <= (date || '9999') && (num(r.market) > 0 || num(r.bank) > 0)).sort((a, b) => a.date.localeCompare(b.date));
+  const same = ok.filter(r => r.city === city), r = same.length ? same[same.length - 1] : ok[ok.length - 1];
+  return r ? (num(r.market) > 0 ? num(r.market) : num(r.bank)) : null;
+}
+function priceLines() {
+  const out = []; const f = P.forms.find(x => x.rows.some(r => r.n === 'item_price')); if (!f) return out;
+  for (const s of D.surveys.filter(x => x.form === f.code)) {
+    const count = Math.min((s.a.basket || []).length, s.done ? 999 : Math.max(0, num(s.a.item_count) || 0));
+    (s.a.basket || []).slice(0, count).forEach(it => {
+      if (!it || !it.item || num(it.item_price) == null) return;
+      const idx = (f.choices.item || []).findIndex(c => c[0] === it.item);
+      const name = it.item === 'other' ? (it.item_other || 'Other item') : ((P.lists.items || [])[idx] || choiceLabel(f, 'item', it.item, 'en'));
+      const cur = it.item_currency === 'usd' ? 'USD' : it.item_currency ? (P.lists.currency || ['LOCAL'])[0] : '';
+      out.push({date: s.a.visit_date || s.updated, shop: s.a.shop_code || s.cid || '', city: cityGroup(s.a.city), cityRaw: choiceLabel(f, 'city', s.a.city, 'en'), item: name, key: it.item === 'other' ? 'other:' + norm(name) : it.item,
+        brand: it.item_brand || '', spec: it.item_spec || '', origin: it.item_origin ? choiceLabel(f, 'origin', it.item_origin, 'en') : '', unit: it.item_unit || '', price: num(it.item_price), cur,
+        level: it.item_level ? choiceLabel(f, 'pricelevel', it.item_level, 'en') : '', kind: it.item_pricekind ? choiceLabel(f, 'pricekind', it.item_pricekind, 'en') : '',
+        stock: it.item_in_stock || '', warranty: it.item_warranty || '', note: it.item_note || '', done: s.done});
+    });
+  }
+  return out;
+}
+function inCurrency(l, want) {
+  if (!l.cur) return null; if (l.cur === want) return l.price;
+  const r = rateFor(l.date, l.city); if (!r) return null; return want === 'USD' ? l.price / r : l.price * r;
+}
+function stats(v) { if (!v.length) return null; return {n: v.length, lo: Math.min(...v), hi: Math.max(...v), avg: v.reduce((a, b) => a + b, 0) / v.length}; }
+VIEWS.prices = cur => {
+  setHead('Prices');
+  const LOCAL = (P.lists.currency || ['LOCAL'])[0], lines = priceLines(), want = cur.want || (D.rates.length ? 'USD' : LOCAL), level = cur.level || '';
+  const use = lines.filter(l => !level || l.level.toLowerCase() === level.toLowerCase());
+  const places = (P.lists.places || []).slice(0, 2), A = places[0] || 'Place A', B = places[1] || 'Place B';
+  const keys = [...new Set(use.map(l => l.key))], noRate = use.filter(l => inCurrency(l, want) == null).length;
+  const tb = $('table', {id: 'pricetable'}, $('tr', {}, $('th', {text: 'Item'}), $('th', {class: 'n', text: A}), $('th', {class: 'n', text: B}), $('th', {class: 'n', text: B + ' against ' + A})));
+  for (const k of keys) {
+    const rows = use.filter(l => l.key === k), cell = city => { const s = stats(rows.filter(l => l.city === city).map(l => inCurrency(l, want)).filter(x => x != null)); return s; };
+    const a = cell(A), b = cell(B), show = s => s ? fmt(s.avg) + (s.n > 1 ? ' (' + s.n + ': ' + fmt(s.lo) + ' to ' + fmt(s.hi) + ')' : ' (1)') : '';
+    tb.append($('tr', {}, $('td', {text: rows[0].item}), $('td', {class: 'n', text: show(a)}), $('td', {class: 'n', text: show(b)}), $('td', {class: 'n', text: a && b && a.avg ? (b.avg >= a.avg ? '+' : '') + Math.round((b.avg / a.avg - 1) * 100) + '%' : ''})));
+  }
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Price basket, ' + A + ' against ' + B}),
+    $('div', {class: 'grid2'}, sel([['USD', 'In US dollars'], [LOCAL, 'In ' + LOCAL]], want, v => { cur.want = v; refresh(); }, {id: 'pr-cur'}), sel([['', 'Retail and wholesale'], ['retail', 'Retail only'], ['wholesale', 'Wholesale only']], level, v => { cur.level = v; refresh(); }, {id: 'pr-level'})),
+    lines.length ? $('div', {class: 'scroll'}, tb) : $('div', {class: 'mut', text: 'No prices yet. They come from the price form, filled in a shop.'}),
+    $('div', {class: 'mut', text: 'Average, with the number of prices and the range. ' + (noRate ? noRate + ' prices are left out because no exchange rate is logged for their day.' : '')}),
+    $('div', {class: 'mut', text: 'Prices are what shops said or showed. They are information, not offers.'})));
+  const rd = cur.rate || (cur.rate = {date: today(), city: A, bank: '', market: '', where: ''});
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Exchange rate log (local currency per US dollar)'}),
+    D.rates.length ? $('table', {id: 'ratetable'}, $('tr', {}, $('th', {text: 'Date'}), $('th', {text: 'City'}), $('th', {class: 'n', text: 'Bank'}), $('th', {class: 'n', text: 'Traders'}), $('th', {})),
+      D.rates.slice().sort((a, b) => b.date.localeCompare(a.date)).map(r => $('tr', {}, $('td', {text: nice(r.date)}), $('td', {text: r.city}), $('td', {class: 'n', text: fmt(num(r.bank))}), $('td', {class: 'n', text: fmt(num(r.market))}),
+        $('td', {}, $('button', {class: 'chip', text: 'Remove', onclick: () => { D.rates = D.rates.filter(x => x !== r); touch(); refresh(); }}))))) : $('div', {class: 'mut', text: 'No rate yet. One line for each day on which prices are collected.'}),
+    $('div', {class: 'grid2'}, field('Date', $('input', {type: 'date', value: rd.date, id: 'rt-date', onchange: e => { rd.date = e.target.value; }})), field('City', sel(P.lists.places || [], rd.city, v => { rd.city = v; }, {id: 'rt-city'})),
+      field('Bank rate', $('input', {inputmode: 'decimal', value: rd.bank, id: 'rt-bank', oninput: e => { rd.bank = e.target.value; }})), field('Rate traders price with', $('input', {inputmode: 'decimal', value: rd.market, id: 'rt-market', oninput: e => { rd.market = e.target.value; }}))),
+    field('Where the rates were read', $('input', {value: rd.where, dir: 'auto', oninput: e => { rd.where = e.target.value; }})),
+    $('button', {class: 'btn p', id: 'rt-add', text: 'Add the rate', onclick: () => { if (!rd.date || (num(rd.bank) == null && num(rd.market) == null)) return; D.rates.push(Object.assign({}, rd)); cur.rate = null; touch(); refresh(); }})));
+  const ms = P.lists.machines || [], md = cur.m || (cur.m = {date: today(), machine: '', state: 'Used', brand: '', year: '', origin: '', price: '', cur: 'USD', city: A, seller: '', note: ''});
+  const mrows = D.machines.slice().sort((a, b) => String(a.machine).localeCompare(String(b.machine)) || b.date.localeCompare(a.date));
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Machines and heavy equipment: asking prices'}),
+    mrows.length ? $('div', {class: 'scroll'}, $('table', {id: 'machinetable'}, $('tr', {}, $('th', {text: 'Machine'}), $('th', {text: 'City'}), $('th', {class: 'n', text: 'Price'}), $('th', {text: 'Details'}), $('th', {})),
+      mrows.map(r => $('tr', {}, $('td', {text: (ms.find(x => x[0] === r.machine) || [0, 0, r.machine])[2]}), $('td', {text: r.city}), $('td', {class: 'n', text: fmt(num(r.price)) + ' ' + r.cur}),
+        $('td', {dir: 'auto', text: [r.state, r.brand, r.year, r.origin, r.seller, r.note].filter(Boolean).join(', ')}), $('td', {}, $('button', {class: 'chip', text: 'Remove', onclick: () => { D.machines = D.machines.filter(x => x !== r); touch(); refresh(); }})))))) : $('div', {class: 'mut', text: 'None yet. One line for each price heard for a machine.'}),
+    field('Machine', sel([['', 'Choose']].concat(ms.map(x => [x[0], x[2] + (x[1] ? ' · ' + x[1] : '')])), md.machine, v => { md.machine = v; }, {id: 'm-machine'})),
+    $('div', {class: 'grid2'}, field('New or used', sel(['Used', 'New'], md.state, v => { md.state = v; })), field('Year', $('input', {inputmode: 'numeric', value: md.year, oninput: e => { md.year = e.target.value; }})),
+      field('Brand and model', $('input', {value: md.brand, dir: 'auto', oninput: e => { md.brand = e.target.value; }})), field('Came from (country)', $('input', {value: md.origin, dir: 'auto', oninput: e => { md.origin = e.target.value; }})),
+      field('Price', $('input', {inputmode: 'decimal', value: md.price, id: 'm-price', oninput: e => { md.price = e.target.value; }})), field('Currency', sel(P.lists.currency || ['LOCAL', 'USD'], md.cur, v => { md.cur = v; })),
+      field('City', sel((P.lists.places || []).concat(['Other']), md.city, v => { md.city = v; })), field('Date', $('input', {type: 'date', value: md.date, onchange: e => { md.date = e.target.value; }}))),
+    field('Seller or contact', $('input', {value: md.seller, dir: 'auto', oninput: e => { md.seller = e.target.value; }})), field('Note (hours, condition, papers)', $('input', {value: md.note, dir: 'auto', oninput: e => { md.note = e.target.value; }})),
+    $('button', {class: 'btn p', id: 'm-add', text: 'Add the price', onclick: () => { if (!md.machine || num(md.price) == null) return; D.machines.push(Object.assign({}, md)); cur.m = null; touch(); refresh(); }})));
+};
+
+/* ---------- overview ---------- */
+VIEWS.overview = () => {
+  setHead('Overview');
+  const all = allContacts(), live = all.filter(c => !isDropped(c)), t = today();
+  const kpi = (n, label) => $('div', {class: 'kpi'}, $('b', {text: n}), $('span', {text: label}));
+  main.append($('div', {class: 'kpis', id: 'kpis'}, kpi(live.length, 'Contacts'), kpi(all.filter(approached).length, 'Approached'), kpi(all.filter(isLive).length, 'Open or yes'),
+    kpi(all.filter(c => saidNo(c).length).length, 'Said no'), kpi(all.filter(c => Object.values(c.st).includes('Opportunity')).length, 'Opportunity'), kpi(all.filter(c => c.nextDate && c.nextDate <= t).length, 'Due')));
+  const tb = $('table', {id: 'bypurpose'}, $('tr', {}, $('th', {text: 'Purpose'}), $('th', {class: 'n', text: 'Applies'}), $('th', {class: 'n', text: 'Not yet'}), $('th', {class: 'n', text: 'In talks'}), $('th', {class: 'n', text: 'Opportunity'}), $('th', {class: 'n', text: 'Rejected'})));
+  for (const p of P.lists.purposes || []) {
+    const v = all.map(c => c.st[p]).filter(Boolean), n = s => v.filter(x => s.includes(x)).length;
+    tb.append($('tr', {}, $('td', {text: p}), $('td', {class: 'n', text: v.filter(x => x !== 'Dropped').length}), $('td', {class: 'n', text: n(['Not contacted'])}), $('td', {class: 'n', text: n(['Contacted', 'Meeting set', 'Met'])}), $('td', {class: 'n', text: n(['Opportunity'])}), $('td', {class: 'n', text: n(['Rejected'])})));
+  }
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Rejected or not, by purpose'}), $('div', {class: 'scroll'}, tb)));
+  const tp = $('table', {id: 'byplace'}, $('tr', {}, $('th', {text: 'Place'}), $('th', {class: 'n', text: 'Contacts'}), $('th', {class: 'n', text: 'Approached'}), $('th', {class: 'n', text: 'Open or yes'}), $('th', {class: 'n', text: 'Said no'})));
+  for (const pl of [...new Set(all.map(c => c.place))]) { const r = all.filter(c => c.place === pl); tp.append($('tr', {}, $('td', {text: pl}), $('td', {class: 'n', text: r.filter(c => !isDropped(c)).length}), $('td', {class: 'n', text: r.filter(approached).length}), $('td', {class: 'n', text: r.filter(isLive).length}), $('td', {class: 'n', text: r.filter(c => saidNo(c).length).length}))); }
+  main.append($('div', {class: 'card'}, $('h2', {text: 'By place'}), $('div', {class: 'scroll'}, tp)));
+  const ts = $('table', {id: 'bysurvey'}, $('tr', {}, $('th', {text: 'Form'}), $('th', {class: 'n', text: 'Done'}), $('th', {class: 'n', text: 'Target'}), $('th', {class: 'n', text: 'Drafts'})));
+  for (const f of P.forms) ts.append($('tr', {}, $('td', {text: f.code + ' ' + f.title}), $('td', {class: 'n', text: D.surveys.filter(s => s.form === f.code && s.done).length}), $('td', {class: 'n', text: f.target == null ? '' : f.target}), $('td', {class: 'n', text: D.surveys.filter(s => s.form === f.code && !s.done).length})));
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Surveys'}), $('div', {class: 'scroll'}, ts)));
+  const checks = [['A refusal has its reason in the outcome note', all.filter(c => saidNo(c).length && !String(c.note || '').trim())], ['An open contact has a next action with a date', all.filter(c => isLive(c) && !(c.next && c.nextDate))],
+    ['A contact marked Check first is not approached before the check', all.filter(c => c.checkFirst && approached(c))]];
+  main.append($('div', {class: 'card', id: 'checks'}, $('h2', {text: 'Checks'}), checks.map(([t2, rows]) => $('div', {class: 'kv'}, rows.length ? badge(rows.length + ' to look at', 's-warn') : badge('In order', 's-Opportunity'), ' ', t2,
+    rows.slice(0, 8).map(c => $('button', {class: 'chip', style: 'margin:4px 4px 0 0', text: c.id, onclick: () => go({v: 'detail', id: c.id})}))))));
+};
+
+/* ---------- more: backup, export, pack ---------- */
+function contactsCsv() {
+  const pu = P.lists.purposes || [], head = ['ID', 'Name', 'Place', 'Area or district', 'Priority', 'Planned visit date', 'Overall status'].concat(pu, ['Date of last contact', 'Outcome note', 'Next action', 'Next action date', 'I know someone there', 'Contact person and phone', P.lists.letterLabel || 'Letter', 'Said no to', 'Code', 'Added by me']);
+  return csv([head].concat(allContacts().map(c => [c.id, c.name, c.place, c.area, c.prio, c.planned, overall(c)].concat(pu.map(p => c.st[p] || ''), [c.last, c.note, c.next, c.nextDate, c.know, c.person, c.letter, saidNo(c).join(', '), c.code, c.added ? 'Yes' : '']))));
+}
+function surveysCsv() {
+  const rows = [['Form', 'Contact ID', 'Contact', 'Complete', 'Date', 'Repeat', 'No.', 'Question code', 'Question', 'Answer', 'Answer codes']];
+  for (const s of D.surveys) { const f = formOf(s.form); if (!f) continue;
+    walk(f, s.a, (row, scope, rep, inst) => { const v = scope[row.n]; if (isEmpty(v)) return; const codes = Array.isArray(v) ? v : [v];
+      const text = row.l ? codes.map(x => choiceLabel(f, row.l, x, 'en')).join('; ') : String(v);
+      rows.push([s.form, s.cid, s.name, s.done ? 'Yes' : 'No', s.updated, rep, inst || '', row.n, row.en || row.ar, text, row.l ? codes.join(' ') : '']); }); }
+  return csv(rows);
+}
+function pricesCsv() {
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+  const rows = [['Date', 'Contact ID or shop code', 'City', 'Item', 'Brand', 'Specification', 'Country of origin', 'Unit', 'Price', 'Currency', 'Level', 'Price kind', 'In stock', 'Warranty', 'Note']];
+  for (const l of priceLines()) rows.push([l.date, l.shop, l.cityRaw, l.item, l.brand, l.spec, cap(l.origin), l.unit, l.price, l.cur, cap(l.level), cap(l.kind), cap(l.stock), cap(l.warranty), l.note]);
+  rows.push([]); rows.push(['Machines and heavy equipment']); rows.push(['Date', 'Machine', 'City', 'New or used', 'Brand and model', 'Year', 'Came from', 'Price', 'Currency', 'Seller or contact', 'Note']);
+  for (const m of D.machines) rows.push([m.date, ((P.lists.machines || []).find(x => x[0] === m.machine) || [0, 0, m.machine])[2], m.city, m.state, m.brand, m.year, m.origin, m.price, m.cur, m.seller, m.note]);
+  rows.push([]); rows.push(['Exchange rate log']); rows.push(['Date', 'City', 'Bank rate', 'Rate traders price with', 'Where the rates were read']);
+  for (const r of D.rates) rows.push([r.date, r.city, r.bank, r.market, r.where]);
+  return csv(rows);
+}
+VIEWS.more = () => {
+  setHead('More'); const msg = $('div', {class: 'mut', id: 'more-msg'}), stamp = today();
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Backup'}),
+    $('p', {text: 'The entries exist on this phone only. A backup is one file. I send it to myself or keep it in a second place, every evening.'}),
+    $('div', {class: 'mut', id: 'lastbackup', text: D.lastBackup ? 'Last backup: ' + D.lastBackup.replace('T', ' ').slice(0, 16) : 'No backup yet.'}),
+    $('button', {class: 'btn p', id: 'b-backup', text: 'Back up now', onclick: async () => {
+      const at = new Date().toISOString(), r = await giveFile('field-visit-backup-' + stamp + '.txt', JSON.stringify({kind: 'field-visit-backup', v: 1, at, pack: P.title, data: D}), 'text/plain');
+      if (r !== 'cancelled') { D.lastBackup = at; await saveNow(); msg.textContent = r === 'shared' ? 'Backup handed to the app chosen.' : 'Backup saved to the downloads folder.'; document.getElementById('lastbackup').textContent = 'Last backup: ' + at.replace('T', ' ').slice(0, 16); } }}),
+    field('Restore from a backup file (replaces the entries on this phone)', pickFile(async text => { let b; try { b = JSON.parse(text); } catch (e) { b = null; }
+      if (!b || b.kind !== 'field-visit-backup' || !b.data || b.data.v !== 1) { msg.textContent = 'This file is not a backup.'; return; }
+      if (!confirm('Replace the entries on this phone with the backup of ' + String(b.at).slice(0, 10) + '?')) return; D = Object.assign(fresh(), b.data); await saveNow(); msg.textContent = 'Backup restored.'; refresh(); }, 'pick-restore')), msg));
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Tables for Excel'}),
+    $('button', {class: 'btn', id: 'x-contacts', text: 'Contacts and statuses', onclick: () => giveFile('contacts-' + stamp + '.csv', contactsCsv(), 'text/csv')}),
+    $('button', {class: 'btn', id: 'x-surveys', text: 'Survey answers', onclick: () => giveFile('survey-answers-' + stamp + '.csv', surveysCsv(), 'text/csv')}),
+    $('button', {class: 'btn', id: 'x-prices', text: 'Prices and rates', onclick: () => giveFile('prices-' + stamp + '.csv', pricesCsv(), 'text/csv')})));
+  main.append($('div', {class: 'card'}, $('h2', {text: 'Reference'}), $('button', {class: 'btn', text: 'Opening lines and rules', onclick: () => go({v: 'lines'})})));
+  const sw = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+  main.append($('div', {class: 'card'}, $('h2', {text: 'This app'}),
+    $('div', {class: 'kv'}, $('b', {text: 'Data pack'}), P.title + (P.built ? ', built ' + P.built : '') + '. ' + P.contacts.length + ' contacts, ' + P.forms.length + ' forms.'),
+    $('div', {class: 'kv'}, $('b', {text: 'Works without a connection'}), sw ? 'Yes, the app is stored on this device.' : (location.protocol === 'file:' ? 'Opened as a file on this device.' : 'Not yet. Open the app once more while connected.')),
+    $('div', {class: 'kv'}, $('b', {text: 'Privacy'}), 'Everything typed here stays in this browser on this device. The app sends nothing anywhere.'),
+    $('div', {class: 'kv'}, $('b', {text: 'Version'}), APP_VERSION),
+    field('Load another data pack (the entries stay)', pickFile(async text => { const p = readPack(text); if (typeof p === 'string') { msg.textContent = p; return; } await setPack(p); msg.textContent = 'Data pack loaded.'; refresh(); }, 'pick-newpack'))));
+};
+
+/* ---------- start ---------- */
+window.addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) saveNow(); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+window.FVT = {evalRule, problems, pruned, pagesOf, walk, ruleErrors, state: () => ({P, D}), saveNow};
+loadAll().then(() => { render(); spare(); });
+</script>
+</body>
+</html>
